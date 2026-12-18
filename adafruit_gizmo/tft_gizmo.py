@@ -15,9 +15,12 @@ Helper for the `TFT Gizmo <https://www.adafruit.com/product/4367>`_.
 __version__ = "0.0.0+auto.0"
 __repo__ = "https://github.com/adafruit/Adafruit_CircuitPython_Gizmo.git"
 
+import sys
+
 import board
 import displayio
 import fourwire
+import supervisor
 from adafruit_st7789 import ST7789
 
 try:
@@ -41,7 +44,12 @@ class TFT_Gizmo(ST7789):
         backlight: Pin = board.A3,
         rotation: int = 180,
     ) -> None:
-        displayio.release_displays()
+        # Release any display and its resources kept from an earlier run.
+        if sys.implementation.version[0] < 11:
+            displayio.release_displays()
+        elif supervisor.runtime.display:
+            supervisor.runtime.display.deinit()
+
         if spi is None:
             import busio
 
@@ -55,3 +63,6 @@ class TFT_Gizmo(ST7789):
             backlight_pin=backlight,
             rotation=rotation,
         )
+        # Show the REPL and errors on the TFT Gizmo.
+        if sys.implementation.version[0] >= 11:
+            supervisor.runtime.display = self

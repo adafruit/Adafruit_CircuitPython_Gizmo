@@ -15,11 +15,13 @@ Helper for the `Tri-Color E-Ink Gizmo <https://www.adafruit.com/product/4428>`_.
 __version__ = "0.0.0+auto.0"
 __repo__ = "https://github.com/adafruit/Adafruit_CircuitPython_Gizmo.git"
 
+import sys
 from time import sleep
 
 import board
 import displayio
 import fourwire
+import supervisor
 from adafruit_il0373 import IL0373
 from adafruit_ssd1681 import SSD1681
 
@@ -46,7 +48,12 @@ class EInk_Gizmo(IL0373):
         reset: Optional[Pin] = None,
         busy: Optional[Pin] = None,
     ) -> None:
-        displayio.release_displays()
+        # Release any display and its resources kept from an earlier run.
+        if sys.implementation.version[0] < 11:
+            displayio.release_displays()
+        elif supervisor.runtime.display:
+            supervisor.runtime.display.deinit()
+
         if spi is None:
             import busio
 
@@ -83,7 +90,12 @@ class EInk_HD_Gizmo(SSD1681):
         reset: Optional[Pin] = None,
         busy: Optional[Pin] = None,
     ) -> None:
-        displayio.release_displays()
+        # Release any display and its resources kept from an earlier run.
+        if sys.implementation.version[0] < 11:
+            displayio.release_displays()
+        elif supervisor.runtime.display:
+            supervisor.runtime.display.deinit()
+
         if spi is None:
             import busio
 
