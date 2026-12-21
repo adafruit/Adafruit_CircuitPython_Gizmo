@@ -33,6 +33,7 @@ autodoc_mock_imports = [
     "board",
     "adafruit_il0373",
     "adafruit_ssd1608",
+    "supervisor",
 ]
 
 
